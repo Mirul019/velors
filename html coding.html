@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Surprise!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #A45A52;
+            --yes-btn: #4CAF50;
+            --no-btn: #f44336;
+            --card-bg: #fff5f5;
+            --text-color: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Nunito', sans-serif;
+            color: var(--text-color);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        /* --- Decorative Lights --- */
+        .light-string {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .light {
+            width: 15px;
+            height: 25px;
+            border-radius: 50%;
+            background: #fff;
+            position: relative;
+            animation: glow 1.5s ease-in-out infinite alternate;
+        }
+
+        .light::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: 4px;
+            width: 7px;
+            height: 6px;
+            background: #444;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 5px #fff, 0 0 10px #fffa65; background: #fffa65; }
+            to { box-shadow: 0 0 20px #fff, 0 0 30px #fffa65; background: #fff; }
+        }
+
+        /* --- Main Layout --- */
+        .container {
+            max-width: 600px;
+            padding: 20px;
+            z-index: 5;
+            transition: all 0.5s ease;
+        }
+
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-family: 'Fredoka One', cursive;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        button:active { transform: scale(0.9); }
+
+        #yes-btn { background-color: var(--yes-btn); color: white; }
+        #yes-btn:hover { background-color: #45a049; transform: scale(1.1); }
+
+        #no-btn { background-color: var(--no-btn); color: white; }
+        #no-btn:hover { background-color: #da190b; transform: scale(0.95); }
+
+        /* --- Animations --- */
+        .emoji-fly {
+            position: absolute;
+            font-size: 2rem;
+            pointer-events: none;
+            animation: flyUp 3s forwards linear;
+            z-index: 100;
+        }
+
+        @keyframes flyUp {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+
+        .hidden { display: none !important; opacity: 0; }
+
+        /* --- Birthday Card --- */
+        .card {
+            background: var(--card-bg);
+            color: #333;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 8px solid #f8d7da;
+            max-width: 400px;
+            transform: scale(0.5);
+            animation: popIn 0.8s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .card-content {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            animation: confetti-fall 3s linear forwards;
+        }
+
+        @keyframes confetti-fall {
+            to { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="light-string" id="light-string"></div>
+
+    <div class="container" id="main-content">
+        <h1 id="question-text">You know today is a very special day?</h1>
+        <div class="btn-group" id="button-container">
+            <button id="yes-btn" onclick="celebrate()">Yes</button>
+            <button id="no-btn" onclick="handleNo()">No</button>
+        </div>
+    </div>
+
+    <div id="card-container" class="hidden">
+        <div class="card">
+            <h2 style="color: #A45A52; margin-bottom: 15px;">Happy Birthday! 🎈</h2>
+            <div class="card-content">
+Wishing you a day filled with laughter, 
+cake, and all the things that make you happy. 
+You deserve the best year yet!
+</div>
+        </div>
+    </div>
+
+    <script>
+        // Generate decorative lights
+        const lightString = document.getElementById('light-string');
+        const colors = ['#fffa65', '#ff6b6b', '#4ecdc4', '#ffe66d', '#ff9ff3'];
+        for (let i = 0; i < 20; i++) {
+            const light = document.createElement('div');
+            light.className = 'light';
+            light.style.animationDelay = `${Math.random() * 2}s`;
+            light.style.backgroundColor = colors[i % colors.length];
+            lightString.appendChild(light);
+        }
+
+        let noCount = 0;
+        const questionText = document.getElementById('question-text');
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+
+        // Logic for NO button
+        function handleNo() {
+            noCount++;
+            
+            if (noCount === 1) {
+                questionText.innerText = "Are you sure?";
+            } else if (noCount < 6) {
+                // Shrink No, Grow Yes
+                let noScale = 1 - (noCount * 0.15);
+                let yesScale = 1 + (noCount * 0.4);
+                
+                noBtn.style.transform = `scale(${noScale})`;
+                yesBtn.style.transform = `scale(${yesScale})`;
+                
+                // Subtle shake
+                noBtn.style.marginLeft = `${Math.random() * 20}px`;
+            } else {
+                // Remove No button after 6 clicks
+                noBtn.classList.add('hidden');
+                yesBtn.style.transform = `scale(2)`;
+                questionText.innerText = "There's only one right answer! 😉";
+            }
+        }
+
+        // Logic for YES button (Celebration)
+        function celebrate() {
+            const container = document.getElementById('main-content');
+            container.innerHTML = `<h1 style="font-size: 3.5rem;">It's your birthday! 🎆</h1>`;
+            
+            // Trigger Emojis
+            for (let i = 0; i < 40; i++) {
+                setTimeout(createFloatingEmoji, i * 100);
+            }
+
+            // Trigger Confetti
+            for (let i = 0; i < 50; i++) {
+                createConfetti();
+            }
+
+            // Show Next Button after a brief delay
+            setTimeout(() => {
+                const nextBtn = document.createElement('button');
+                nextBtn.innerText = "Click for your card! 💌";
+                nextBtn.style.marginTop = "20px";
+                nextBtn.id = "yes-btn"; // reuse style
+                nextBtn.onclick = showCard;
+                container.appendChild(nextBtn);
+            }, 3000);
+        }
+
+        function createFloatingEmoji() {
+            const emojis = ['🎂', '🎁', '🎉', '🧁', '🎈', '✨'];
+            const emoji = document.createElement('div');
+            emoji.className = 'emoji-fly';
+            emoji.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            emoji.style.left = Math.random() * 100 + 'vw';
+            emoji.style.fontSize = (Math.random() * 20 + 20) + 'px';
+            document.body.appendChild(emoji);
+            
+            setTimeout(() => emoji.remove(), 3000);
+        }
+
+        function createConfetti() {
+            const colors = ['#fff', '#ffd700', '#ff69b4', '#00ced1'];
+            const conf = document.createElement('div');
+            conf.className = 'confetti';
+            conf.style.left = Math.random() * 100 + 'vw';
+            conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            conf.style.width = Math.random() * 10 + 5 + 'px';
+            conf.style.height = conf.style.width;
+            conf.style.animationDuration = (Math.random() * 2 + 1) + 's';
+            document.body.appendChild(conf);
+            
+            setTimeout(() => conf.remove(), 3000);
+        }
+
+        function showCard() {
+            document.getElementById('main-content').classList.add('hidden');
+            const cardContainer = document.getElementById('card-container');
+            cardContainer.classList.remove('hidden');
+            cardContainer.style.display = 'flex';
+            cardContainer.style.opacity = '1';
+        }
+    </script>
+</body>
+</html>
